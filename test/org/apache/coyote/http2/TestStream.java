@@ -196,7 +196,7 @@ public class TestStream extends Http2TestBase {
             Assert.assertFalse(processor.isAsync());
             processor.recycle();
             original.replace();
-            original.recycle(true);
+            original.recycle();
 
             // Another connection can re-use the request from the protocol's shared pool.
             Http2UpgradeHandler otherConnection = new Http2UpgradeHandler(protocol, null, null, socket);
@@ -372,24 +372,16 @@ public class TestStream extends Http2TestBase {
     private void cleanUpStressProcessor(StreamProcessor processor, Stream stream) {
         stream.state.sentEndOfStream();
         processor.action(ActionCode.ASYNC_COMPLETE, null);
-        try {
-            processor.asyncPostProcess();
-        } catch (IOException e) {
-            throw new IllegalStateException(e);
-        }
+        processor.asyncPostProcess();
         processor.recycle();
         stream.replace();
-        stream.recycle(true);
+        stream.recycle();
     }
 
 
     private void startStressAsync(StreamProcessor processor, AsyncContextCallback callback) {
         processor.action(ActionCode.ASYNC_START, callback);
-        try {
-            processor.asyncPostProcess();
-        } catch (IOException e) {
-            throw new IllegalStateException(e);
-        }
+        processor.asyncPostProcess();
     }
 
 
